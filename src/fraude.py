@@ -40,6 +40,7 @@ COSTO_FP = 5.0
 RAIZ_REPO = Path(__file__).resolve().parent.parent
 RUTA_ARTEFACTOS = RAIZ_REPO / 'artefactos'
 RUTA_MODELO = RUTA_ARTEFACTOS / 'modelo_final.joblib'
+RUTA_MODELO_BASE = RUTA_ARTEFACTOS / 'modelo_base.ubj'
 RUTA_INDICES = RUTA_ARTEFACTOS / 'indices_particion.npz'
 RUTA_METADATA = RUTA_ARTEFACTOS / 'metadata.json'
 
@@ -281,21 +282,59 @@ def cargar_indices():
         return {nombre: datos[nombre] for nombre in datos.files}
 
 
+def guardar_modelo(modelo, modelo_base, umbral, costo_fn, costo_fp, version,
+                   ruta_modelo=RUTA_MODELO, ruta_base=RUTA_MODELO_BASE):
+    """Guarda el modelo final en dos archivos portables entre sistemas operativos.
+
+    El pickle de XGBoost es una copia de su memoria interna y no se puede cargar en otro sistema (un
+    modelo guardado en Linux falla en Windows con "input stream corrupted"). Por eso:
+
+    - `ruta_base` (`modelo_base.ubj`): el XGBoost sin calibrar, en el formato propio de XGBoost
+      (UBJSON), que es portable y conserva exactamente las predicciones.
+    - `ruta_modelo` (`modelo_final.joblib`): dict con el modelo calibrado (sin el XGBoost interno, que se
+      vuelve a enlazar al cargar), el umbral, los costos, las columnas y la versión.
+    """
+    import joblib
+
+    congelado = modelo.estimator
+    if congelado.estimator is not modelo_base or any(
+            c.estimator is not congelado for c in modelo.calibrated_classifiers_):
+        raise ValueError('El modelo calibrado debe envolver a modelo_base con un único FrozenEstimator.')
+    modelo_base.save_model(ruta_base)
+    congelado.estimator = None
+    try:
+        joblib.dump({'modelo': modelo, 'umbral': float(umbral), 'costo_fn': float(costo_fn),
+                     'costo_fp': float(costo_fp), 'columnas': list(COLUMNAS), 'version': version},
+                    ruta_modelo)
+    finally:
+        congelado.estimator = modelo_base
+
+
 def cargar_artefactos():
     """Carga el modelo final y su metadata desde `artefactos/`.
 
     Devuelve un dict con `modelo` (calibrado con Platt, el que se usa para decidir), `modelo_base`
     (XGBoost sin calibrar, necesario para SHAP), `umbral`, `costo_fn`, `costo_fp`, `columnas`,
-    `version` y `metadata`.
+    `version` y `metadata`. Verifica que los archivos coincidan con los SHA-256 de la metadata.
     """
     import joblib
 
-    faltantes = [str(r) for r in (RUTA_MODELO, RUTA_METADATA) if not r.is_file()]
+    faltantes = [str(r) for r in (RUTA_MODELO, RUTA_MODELO_BASE, RUTA_METADATA) if not r.is_file()]
     if faltantes:
         raise FileNotFoundError(
             f'Faltan artefactos ({", ".join(faltantes)}). '
             'Ejecute primero notebooks/00_reproduccion_u2.ipynb.')
-    paquete = joblib.load(RUTA_MODELO)
     metadata = json.loads(RUTA_METADATA.read_text(encoding='utf-8'))
-    claves = ['modelo', 'modelo_base', 'umbral', 'costo_fn', 'costo_fp', 'columnas', 'version']
-    return {**{clave: paquete[clave] for clave in claves}, 'metadata': metadata}
+    for ruta, esperado in metadata['artefacto']['sha256'].items():
+        if sha256_archivo(RUTA_ARTEFACTOS / ruta) != esperado:
+            raise ValueError(f'{ruta} no coincide con el SHA-256 de metadata.json.')
+    paquete = joblib.load(RUTA_MODELO)
+    # load_model recupera los árboles pero no los hiperparámetros de scikit-learn: se toman de la metadata.
+    base = metadata['modelo_base']
+    modelo_base = XGBClassifier(**base['hiperparametros'], scale_pos_weight=base['scale_pos_weight'])
+    modelo_base.load_model(RUTA_MODELO_BASE)
+    modelo = paquete['modelo']
+    modelo.estimator.estimator = modelo_base
+    claves = ['umbral', 'costo_fn', 'costo_fp', 'columnas', 'version']
+    return {'modelo': modelo, 'modelo_base': modelo_base,
+            **{clave: paquete[clave] for clave in claves}, 'metadata': metadata}
