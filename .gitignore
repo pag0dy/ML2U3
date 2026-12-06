@@ -1,0 +1,20 @@
+# Datos: el CSV pesa 144 MB y no se versiona
+data/
+creditcard.csv
+
+# Artefactos generados por notebooks/00_reproduccion_u2.ipynb
+artefactos/*
+!artefactos/.gitkeep
+
+# Python y Jupyter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Entornos y secretos
+.venv/
+.env
+
+# Sistema
+.DS_Store
