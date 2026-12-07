@@ -7,8 +7,9 @@ armado del pipeline a partir de los artefactos de `src/fraude.py`.
 import numpy as np
 import pandas as pd
 from sklearn.base import BaseEstimator, TransformerMixin
+from sklearn.pipeline import Pipeline
 
-from src.fraude import COLUMNAS
+from src.fraude import COLUMNAS, cargar_artefactos
 
 
 class ColumnasEsperadas(BaseEstimator, TransformerMixin):
@@ -40,3 +41,23 @@ class ColumnasEsperadas(BaseEstimator, TransformerMixin):
 
     def get_feature_names_out(self, input_features=None):
         return np.asarray(self.columnas, dtype=object)
+
+
+def cargar_pipeline():
+    """Arma el pipeline de servicio a partir de los artefactos de `artefactos/`.
+
+    El pipeline completo es `ColumnasEsperadas` (validación del esquema) seguido del modelo calibrado
+    (Platt) de la U2. Se arma al cargar, y no se serializa como un único archivo, porque el pickle de
+    XGBoost no es portable entre sistemas operativos: los artefactos oficiales guardan el XGBoost en
+    `.ubj` y el resto en `.joblib`, y `cargar_artefactos()` verifica sus SHA-256. Para el registro de
+    modelos, la versión del servicio es la del conjunto de ambos archivos.
+
+    Devuelve un dict con `pipeline` (usar `predict_proba`), `umbral`, `costo_fn`, `costo_fp`,
+    `columnas`, `version` y `sha256` (huellas de los artefactos, tomadas de la metadata).
+    """
+    art = cargar_artefactos()
+    columnas = tuple(art['columnas'])
+    pipeline = Pipeline([('esquema', ColumnasEsperadas(columnas)), ('modelo', art['modelo'])])
+    return {'pipeline': pipeline, 'umbral': art['umbral'], 'costo_fn': art['costo_fn'],
+            'costo_fp': art['costo_fp'], 'columnas': list(columnas), 'version': art['version'],
+            'sha256': dict(art['metadata']['artefacto']['sha256'])}

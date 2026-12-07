@@ -51,3 +51,48 @@ def test_rechaza_entradas_que_no_son_dataframe(entrada):
 
 def test_nombres_de_columnas_de_salida():
     assert list(ColumnasEsperadas().get_feature_names_out()) == COLUMNAS
+
+
+# --- Pipeline armado desde los artefactos (se omite si no están en artefactos/) ---
+
+from src.fraude import RUTA_METADATA, RUTA_MODELO, RUTA_MODELO_BASE  # noqa: E402
+from src.operacion import cargar_pipeline  # noqa: E402
+
+requiere_artefactos = pytest.mark.skipif(
+    not all(r.is_file() for r in (RUTA_MODELO, RUTA_MODELO_BASE, RUTA_METADATA)),
+    reason='Faltan los artefactos en artefactos/ (ver README).')
+
+
+@requiere_artefactos
+def test_pipeline_entrega_probabilidades_validas():
+    servicio = cargar_pipeline()
+    p = servicio['pipeline'].predict_proba(pd.concat([transaccion(), transaccion(Amount=500.0)]))
+    assert p.shape == (2, 2)
+    assert np.allclose(p.sum(axis=1), 1.0) and ((p >= 0) & (p <= 1)).all()
+
+
+@requiere_artefactos
+def test_pipeline_coincide_con_el_modelo_calibrado():
+    from src.fraude import cargar_artefactos
+    servicio = cargar_pipeline()
+    X = pd.concat([transaccion(), transaccion(V14=-8.0, Amount=1.0)])
+    esperado = cargar_artefactos()['modelo'].predict_proba(X)
+    assert np.array_equal(servicio['pipeline'].predict_proba(X), esperado)
+
+
+@requiere_artefactos
+def test_pipeline_rechaza_entradas_invalidas():
+    pipeline = cargar_pipeline()['pipeline']
+    with pytest.raises(ValueError, match='Faltan columnas'):
+        pipeline.predict_proba(transaccion().drop(columns='V3'))
+    with pytest.raises(ValueError, match='no finitos'):
+        pipeline.predict_proba(transaccion(Amount=np.nan))
+
+
+@requiere_artefactos
+def test_servicio_expone_version_umbral_y_huellas():
+    servicio = cargar_pipeline()
+    assert servicio['version'] == '1.0.0-u2'
+    assert servicio['umbral'] == pytest.approx(0.038091, abs=1e-6)
+    assert servicio['columnas'] == COLUMNAS
+    assert set(servicio['sha256']) == {'modelo_final.joblib', 'modelo_base.ubj'}
