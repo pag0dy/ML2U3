@@ -1,0 +1,25 @@
+Conjunto,Política,Tramo,FN,FP,Pérdida FN (monto real),Costo revisión FP,Costo total real,Recall
+Test,U2 (costo FN constante),Total,20,25,3788.7999999999997,125.0,3913.7999999999997,0.7894736842105263
+Test,U2 (costo FN constante),≤1,8,7,5.4,35.0,40.4,0.7714285714285715
+Test,U2 (costo FN constante),"(1, 10]",5,2,16.979999999999997,10.0,26.979999999999997,0.5833333333333333
+Test,U2 (costo FN constante),"(10, 100]",0,8,0.0,40.0,40.0,1.0
+Test,U2 (costo FN constante),"(100, 500]",3,3,877.26,15.0,892.26,0.7857142857142857
+Test,U2 (costo FN constante),>500,4,5,2889.1600000000003,25.0,2914.1600000000003,0.6666666666666667
+Test,Proporcional al monto,Total,33,17,3796.23,85.0,3881.23,0.6526315789473685
+Test,Proporcional al monto,≤1,20,1,9.07,5.0,14.07,0.4285714285714286
+Test,Proporcional al monto,"(1, 10]",6,1,20.74,5.0,25.74,0.5
+Test,Proporcional al monto,"(10, 100]",0,6,0.0,30.0,30.0,1.0
+Test,Proporcional al monto,"(100, 500]",3,3,877.26,15.0,892.26,0.7857142857142857
+Test,Proporcional al monto,>500,4,6,2889.1600000000003,30.0,2919.1600000000003,0.6666666666666667
+Evaluación,U2 (costo FN constante),Total,32,44,4789.25,220.0,5009.25,0.8117647058823529
+Evaluación,U2 (costo FN constante),≤1,11,14,8.16,70.0,78.16,0.8382352941176471
+Evaluación,U2 (costo FN constante),"(1, 10]",10,3,38.3,15.0,53.3,0.6
+Evaluación,U2 (costo FN constante),"(10, 100]",1,17,19.95,85.0,104.95,0.9696969696969697
+Evaluación,U2 (costo FN constante),"(100, 500]",6,5,1833.68,25.0,1858.68,0.7857142857142857
+Evaluación,U2 (costo FN constante),>500,4,5,2889.1600000000003,25.0,2914.1600000000003,0.75
+Evaluación,Proporcional al monto,Total,60,33,4805.62,165.0,4970.62,0.6470588235294117
+Evaluación,Proporcional al monto,≤1,38,3,20.770000000000007,15.0,35.77000000000001,0.4411764705882353
+Evaluación,Proporcional al monto,"(1, 10]",11,2,42.059999999999995,10.0,52.059999999999995,0.56
+Evaluación,Proporcional al monto,"(10, 100]",1,15,19.95,75.0,94.95,0.9696969696969697
+Evaluación,Proporcional al monto,"(100, 500]",6,5,1833.68,25.0,1858.68,0.7857142857142857
+Evaluación,Proporcional al monto,>500,4,8,2889.1600000000003,40.0,2929.1600000000003,0.75
