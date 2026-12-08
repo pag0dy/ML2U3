@@ -6,6 +6,9 @@ creditcard.csv
 artefactos/*
 !artefactos/.gitkeep
 
+# Registro de auditoría de la API (se genera al servir predicciones)
+logs/
+
 # Python y Jupyter
 __pycache__/
 *.pyc
