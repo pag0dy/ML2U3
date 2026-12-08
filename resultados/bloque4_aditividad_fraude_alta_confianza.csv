@@ -1,0 +1,10 @@
+,Valor
+Valor base E[f(X)],-9.019716286971526
+Σ φᵢ (30 variables),19.076570957997408
+Valor base + Σ φᵢ,10.056854671025881
+f(x) de XGBoost (margen),10.056852340698242
+Diferencia,2.330327639299412e-06
+p_base = σ(f(x)),0.9999570846557617
+p calibrada = Platt(p_base),0.8574296236038208
+p calibrada de modelo.predict_proba,0.8574295924737554
+Umbral de Bayes,0.03809090402635957
