@@ -125,6 +125,7 @@ def main(argv=None):
     parser.add_argument('--ejecutar', action='store_true', help='ejecuta el notebook unido')
     parser.add_argument('--timeout', type=int, default=3600, help='segundos por celda al ejecutar')
     args = parser.parse_args(argv)
+    args.salida = args.salida.resolve()
 
     rutas = listar_notebooks(excluir=args.excluir, salida=args.salida)
     unido = unir(rutas, args.salida)
