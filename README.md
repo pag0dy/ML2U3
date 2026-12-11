@@ -119,6 +119,7 @@ src/fraude.py        funciones compartidas (datos, partición, modelo, costos, a
 notebooks/           un notebook por bloque
 artefactos/          modelo serializado, índices y metadata (generados, no se versionan)
 tests/               pruebas con pytest
+docs/                Model Card (bloque 6) y referencias con el Anexo B (bloque 11)
 ```
 
 ## Reparto de bloques (propuesto)
