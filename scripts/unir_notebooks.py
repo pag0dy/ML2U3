@@ -3,7 +3,7 @@
 Uso, desde la raíz del repositorio:
 
     python scripts/unir_notebooks.py                 # une notebooks/NN_*.ipynb en orden
-    python scripts/unir_notebooks.py --ejecutar      # además lo ejecuta (hacerlo en Linux / Colab)
+    python scripts/unir_notebooks.py --ejecutar      # además lo ejecuta (hacerlo en Linux: WSL 2 o Colab)
     python scripts/unir_notebooks.py --excluir 00_reproduccion_u2.ipynb
 
 Qué hace:
@@ -41,7 +41,7 @@ PORTADA = """# Detección de fraude con tarjeta de crédito — Trabajo Unidad 3
 Integrantes: Hernán Bustos, Francisco Chávez, Paulina Godoy y Elías Orellana.
 
 Este notebook reúne, en orden, los notebooks de cada bloque del repositorio. Se genera con
-`python scripts/unir_notebooks.py --ejecutar` y debe ejecutarse en Linux (por ejemplo, Google Colab),
+`python scripts/unir_notebooks.py --ejecutar` y debe ejecutarse en Linux (por ejemplo, WSL 2 o Google Colab),
 porque el bloque 1 reconstruye el modelo de la U2 y solo se reproduce exactamente en ese sistema.
 
 ## Índice
