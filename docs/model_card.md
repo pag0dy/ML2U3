@@ -2,8 +2,9 @@
 
 Bloque 6 del Trabajo U3 de Machine Learning II. Estructura de Mitchell et al. (2019). Todas las cifras
 salen de `artefactos/metadata.json`, `artefactos/registro_modelo.json` y `resultados/*.csv`; cuando una
-cifra se calcula a partir de ellas, se indica cómo. La única excepción es la selección del modelo, que
-viene del notebook de la U2. Cada cifra por segmento indica su conjunto: el test reservado o la unión de
+cifra se calcula a partir de ellas, se indica cómo. Hay dos excepciones: la selección del modelo, que viene
+del notebook de la U2, y el porcentaje de transacciones únicas por (`Time`, `Amount`), que viene de la salida
+del bloque 5 en el notebook de entrega. Cada cifra por segmento indica su conjunto: el test reservado o la unión de
 los conjuntos de decisión y test, que en los bloques 2 y 5 se llama «evaluación».
 
 ## Detalles del modelo
@@ -17,9 +18,9 @@ de la Unidad 2, reconstruido sin cambios en la Unidad 3.
 | Nombre y versión | `xgboost_ponderado_platt`, versión `1.0.0-u2` |
 | Etapa en el registro | staging (pendiente de aprobación) |
 | Autores | Hernán Bustos, Francisco Chávez, Paulina Godoy y Elías Orellana (Machine Learning II, Ingeniería en Inteligencia Artificial) |
-| Fecha de creación de los artefactos | [se completa tras la ejecución final] |
-| Fecha de registro | [se completa tras la ejecución final] |
-| Commit del código | [se completa tras la ejecución final] |
+| Fecha de creación de los artefactos | 2026-12-11 (15:37 UTC) |
+| Fecha de registro | 2026-12-11 (15:40 UTC) |
+| Commit del código | `21efc38` (`21efc38ae99c9a8627c04519dc9b60e650d1508f`) |
 | Algoritmo base | XGBoost, `xgboost.sklearn.XGBClassifier` |
 | Hiperparámetros | `n_estimators` 300, `max_depth` 4, `max_leaves` 16, `learning_rate` 0,05, `subsample` 0,8, `colsample_bytree` 0,8, `reg_lambda` 1,0, `min_child_weight` 1,0, `grow_policy` depthwise, `tree_method` hist, `objective` binary:logistic, `eval_metric` logloss, `random_state` 42, `n_jobs` 4 |
 | Tratamiento del desbalance | `scale_pos_weight` = 598,947 (legítimas / fraudes del conjunto de ajuste) |
@@ -30,7 +31,7 @@ de la Unidad 2, reconstruido sin cambios en la Unidad 3.
 | Salida | Probabilidad calibrada de fraude y decisión binaria |
 | Selección del modelo | Mejor AP media de validación cruzada entre 11 candidatos de la U2: 0,843847 (desviación entre folds 0,053835), con validación cruzada estratificada de 3 folds sobre el conjunto de ajuste. Fuente: notebook de la U2 |
 | Artefactos | `modelo_base.ubj` (SHA-256 `8f9de91583edbf674ca88cd823a03da38135b4c8c887a59c5b9db90545cb48ac`) y `modelo_final.joblib` (SHA-256 `9070599f5a46d63384d5fef1cf4b0c41b84d44595ba90058ab0f7d0bd3435418`); huella del servicio `0be62a4ffd372715` |
-| Entorno de creación | Python 3.13.18, `Linux-6.6.159+-x86_64-with-glibc2.39`; numpy 2.5.3, pandas 3.0.5, scipy 1.18.1, scikit-learn 1.9.1, imbalanced-learn 0.14.2, xgboost 3.4.1, lightgbm 4.7.0, matplotlib 3.11.2, joblib 1.6.0, shap 0.54.1 |
+| Entorno de creación | Python 3.13.18, `Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39` (WSL 2 con Ubuntu 24.04); numpy 2.5.3, pandas 3.0.5, scipy 1.18.1, scikit-learn 1.9.1, imbalanced-learn 0.14.2, xgboost 3.4.1, lightgbm 4.7.0, matplotlib 3.11.2, joblib 1.6.0, shap 0.54.1 |
 
 ## Uso previsto
 
@@ -153,7 +154,8 @@ ciertos montos u horarios.
 - Impacto de los errores: un falso negativo deja pasar un fraude; un falso positivo puede bloquear por un
   tiempo una compra legítima. La revisión humana obligatoria mitiga el segundo.
 - Privacidad: PCA no es anonimización, porque es reversible para quien tenga las cargas, y `Time` y
-  `Amount` vienen en claro. Porcentaje de transacciones únicas por el par (`Time`, `Amount`): [se completa tras la ejecución final].
+  `Amount` vienen en claro. El 96,9 % de las transacciones es única por el par (`Time`, `Amount`), según la salida del bloque 5 en el
+  notebook de entrega.
 - Responsabilidades del equipo: registrar solo lo indispensable, controlar el acceso a datos, artefactos y
   registro de modelos, y no intentar reidentificar a titulares.
 

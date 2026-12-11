@@ -76,12 +76,12 @@ Yurdakul, B. (2018). *Statistical properties of population stability index* [Tes
 El modelo final de la U2 se reconstruyó en la U3 con el mismo código, datos, partición e hiperparámetros,
 y todas sus métricas coinciden exactamente con las reportadas en la U2. Este anexo documenta lo necesario
 para repetir ese resultado. El código está en el repositorio https://github.com/pag0dy/ML2U3 (rama
-`feat/modelo-base`, commit `4f6748e`).
+`main`, commit `21efc38`, con el que se ejecutó el notebook de entrega).
 
 ### B.1 Entorno de ejecución
 
-Los artefactos oficiales se generaron el 5 de diciembre de 2026 en Google Colab (Linux x86-64, glibc 2.39)
-con Python 3.13.18. Las librerías del modelo están fijadas en `requirements.txt` con las mismas versiones
+Los artefactos oficiales se generaron el 11 de diciembre de 2026 en WSL 2 con Ubuntu 24.04 (Linux x86-64,
+glibc 2.39) con Python 3.13.18, al ejecutar el notebook de entrega. Las librerías del modelo están fijadas en `requirements.txt` con las mismas versiones
 de la U2.
 
 | Librería | Versión | Uso |
@@ -147,7 +147,8 @@ artefactos no se versionan en git: se comparten aparte con el equipo.
 
 ### B.4 Pasos para reproducir
 
-1. Clonar el repositorio y crear un entorno con Python 3.13 en Linux (por ejemplo, Google Colab).
+1. Clonar el repositorio y crear un entorno con Python 3.13 en Linux (por ejemplo, WSL 2 con Ubuntu 24.04
+   o Google Colab).
 2. Instalar las dependencias: `pip install -r requirements.txt`.
 3. Dejar `creditcard.csv` en `data/creditcard.csv` o indicar su ruta en la variable de entorno
    `CREDITCARD_CSV`.
@@ -194,7 +195,9 @@ formato propio (`.ubj`).
 
 Medidas adoptadas:
 
-- Los artefactos oficiales se generan una sola vez en Linux y se comparten con el equipo.
+- Los artefactos oficiales se generan una sola vez en Linux y se comparten con el equipo. Dos ejecuciones
+  en Linux distintas, una en Google Colab y la final en WSL 2 con Ubuntu 24.04, produjeron los mismos SHA-256
+  de los archivos del modelo.
 - Los artefactos cargados en Windows reproducen las mismas métricas y matrices de la tabla B.5. El Brier
   difiere en 1e-19 por el redondeo de punto flotante.
 - El notebook advierte cuando no se ejecuta en Linux y se detiene en la verificación antes de guardar, de
