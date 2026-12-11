@@ -110,14 +110,25 @@ df = cargar_datos(); X_fit, y_fit, X_cal, y_cal, X_dec, y_dec, X_test, y_test = 
 art = cargar_artefactos()
 ```
 
+`05_etica_privacidad.ipynb` lee `resultados/bloque4_importancia_shap.csv`, así que se ejecuta después de
+`04_shap_lime.ipynb`.
+
+Para la entrega, `python scripts/unir_notebooks.py --ejecutar` une los notebooks `NN_*.ipynb` en
+`notebooks/bustos_chavez_godoy_orellana_codigoU3.ipynb` (portada, índice y una sola carga de datos) y lo
+ejecuta. Como incluye el bloque 1, debe ejecutarse en Linux (Colab).
+
 Las pruebas se ejecutan con `pytest` desde la raíz del repositorio (no requieren el CSV).
 
 ## Estructura
 
 ```
 src/fraude.py        funciones compartidas (datos, partición, modelo, costos, artefactos)
+src/analisis_error.py segmentos de monto y hora, métricas por segmento, IC de Wilson, prueba de permutación
 notebooks/           un notebook por bloque
+figuras/             figuras PNG para el informe (las generan los notebooks)
+resultados/          tablas CSV que respaldan las cifras del informe (las generan los notebooks)
 artefactos/          modelo serializado, índices y metadata (generados, no se versionan)
+scripts/unir_notebooks.py  une los notebooks de cada bloque en el notebook de entrega
 tests/               pruebas con pytest
 docs/                Model Card (bloque 6) y referencias con el Anexo B (bloque 11)
 ```
